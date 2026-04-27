@@ -1,0 +1,128 @@
+{% comment %}
+  This section is used in the list-collections template to render a list of
+  collections.
+
+  https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
+{% endcomment %}
+
+<h1>{{ 'collections.title' | t }}</h1>
+
+<div
+  class="collections-page {{ section.settings.grid_item_width }}"
+  style="--grid-gap: {{ section.settings.grid_gap }}px"
+>
+  <div class="collections-grid">
+    <h2>{{ 'collections.grid_heading' | t }}</h2>
+    <ul class="collections-grid__list">
+      {% for collection in collections %}
+        <li>
+          <div class="card">
+            <div class="media">
+              {% if collection.featured_image %}
+                {{
+                  collection.featured_image
+                  | image_url: width: 600
+                  | image_tag: loading: 'lazy', alt: collection.title
+                }}
+              {% else %}
+                {{ 'collection-1' | placeholder_svg_tag }}
+              {% endif %}
+            </div>
+            <h3>
+              <a href="{{ collection.url }}">{{ collection.title | escape }}</a>
+            </h3>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+{% stylesheet %}
+  .collections-page {
+    --collection-card-size: 280px;
+  }
+
+  .collections-page.collections--compact {
+    --collection-card-size: 160px;
+  }
+
+  .collections-page.collections--full {
+    --collection-card-size: 280px;
+  }
+
+  .collections-grid__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--collection-card-size), 100%), 1fr));
+    gap: var(--grid-gap);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .collections-grid h2 {
+    margin: 0 0 1rem;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+  }
+
+  .media {
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .media img,
+  .media svg {
+    display: block;
+    height: auto;
+    width: 100%;
+  }
+
+  .card h3 {
+    margin: 0.75rem 0 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .card h3 a {
+    text-decoration: none;
+  }
+
+  .card h3 a:hover {
+    text-decoration: underline;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.collections_grid",
+  "settings": [
+    {
+      "type": "select",
+      "id": "grid_item_width",
+      "label": "t:labels.grid_item_width",
+      "options": [
+        { "value": "collections--compact", "label": "t:options.size.small" },
+        { "value": "collections--full", "label": "t:options.size.large" }
+      ],
+      "default": "collections--full"
+    },
+    {
+      "type": "range",
+      "id": "grid_gap",
+      "label": "t:labels.grid_gap",
+      "min": 0,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "default": 10
+    }
+  ],
+  "presets": [{ "name": "t:general.collections_grid" }]
+}
+{% endschema %}
